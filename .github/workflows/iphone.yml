@@ -1,0 +1,30 @@
+name: Compila Le Grand Roulette per iPhone
+on:
+  push:
+    branches: [le-grand-roulette-ios-sideload]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CM_BUILD_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - name: Prepara l’export Unity e compila
+        shell: bash
+        run: |
+          set -o pipefail
+          bash ci/prepare-xcode.sh
+          bash ci/build-sideload.sh 2>&1 | tee "$RUNNER_TEMP/roulette-xcode.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LeGrandRoulette-iPhone
+          path: out/LeGrandRoulette.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
